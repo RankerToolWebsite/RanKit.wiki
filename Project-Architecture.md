@@ -2,28 +2,41 @@ A web-application project used to visualize and build rankings.
 
 # RANKit
 
-RANKit has a Python3 backend, following the Model-View-Controller (MVC) pattern.
+## Directory Structure
 
-![](https://preview.ibb.co/dtK4wG/Screen_Shot_2017_10_10_at_2_19_42_PM.png)
+Reducing a large project into a smaller and reusable application allows for easier addition of new features that are more maintainable and easier to identify errors with. Flask provides a method, called Blueprints, to separate distinct sections of the high level website structure and the code’s function. 
 
-_A high level UML diagram for RANKit._
+There are three important parts of a Python project: template files, static files and view files. Template files are the raw HTML files. Static files contain images, CSS styles, javascript functions, and videos. The view files are responsible for routing information, by identifying an endpoint and choosing the appropriate template file to load. 
 
-The View portion of our tool consists of the Java Scrip frontend, responsible for visualizing rankings and incorporating user given data (such as pairwise comparisons for the Explore Tool). 
+There are two ways to structure directories: functional and divisional. For a functional structure, each part of the project is grouped together. Templates, static files and views are separated into directories, with a subset in each per Blueprint.
 
-The Control, written in Python3, enables communication between our frontend and our backend. It is responsible for allowing user access to all tool (Explore and Build), as well as informing Build of new pairwise rankings computed by the user. 
+rankit/
+    static/
+    templates/
+        home/
+        build/
+        explore/
+    views/
+        home.py
+        build.py
+        explore.py
 
-RankToolFactory establishes a level of abstraction between our tools and user preferences, such that, further expansion of tool (such as the Explain Tool), can be added without much change to the existing code. Therefore, the job of the RankToolFactory is to return the appropriate tool that the user requests, giving responsibility of the RankTool interface to call the same functions that vary in behavior.
+The divisional structure establishes greater separation between the blueprints. The parts of the project correspond to the Blueprint they belong to, such that all templates, static files and views are found under the specific Blueprint.
 
-## Build Tool
+rankit/
+    home/
+        views.py
+        templates/
+        static/
+    build/
+        views.py
+        templates/
+        static/
+    explore/
+        __init__.py
+        views.py
+        templates/
+        static/
 
-The machine learning component of RANKit. Learns from object comparison results provided by the user. In the future, work can be expanded to ranking by attribute, and ranking by multiple attributes. 
+For projects with tighter coupling in between Blueprints, the functional structure is ideal as it allows components to interact and share general layouts. For projects with looser coupling, divisional structure is beneficial. RANKIT uses divisional structure because the tool consists of two independent projects (Build, and Explore), which, while can and are encouraged to work together, do not depend on one another and can be used separately. Furthermore, the expansion of RANKIT would be simplified if new tools can be added and old ones removed independently from one another. 
 
-![](https://preview.ibb.co/n5WbbG/Screen_Shot_2017_10_10_at_2_17_53_PM.png)
-
-_A high level UML diagram of the Build Tool_
-
-The Listener class is an abstraction provided by the RankToolFactory. It establishes communication between the Controller portion and the specific tool itself. There are two main functions of this abstraction tool: listening to incoming calls from the controller, and sending processed rankings up to the controller.
-
-There are three main components of a RankingAlgorithm tool: datasets, parsing of user given seeds, and the algorithm itself. The seed data received from the user, as is explained in [Data Format](https://github.com/RankerToolWebsite/myRanker/wiki/Data-Format), might not always be complete to compute analysis on. Therefore, there exists a connection with the Data portion, which is responsible for holding all information on objects (and the values of each attribute). The Ranker class would be responsible for merging the seed received from the user, and connecting it to the more vast information Data class possesses. 
-
-The algorithm itself is responsible for establishing a ranking from the available data (both the Data class and user seed). 
